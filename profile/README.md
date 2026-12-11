@@ -3,6 +3,18 @@
 A School OS iskolai adminisztrációs rendszer nyilvános komponensei: a modul-API, a tesztkészlet, az integrációs
 szerződés, a sablonok és az adapterek. / The public components of School OS, a school administration system.
 
+## Biztonsági hibák bejelentése
+
+Biztonsági hibát ne issue-ban jelents, hanem privátan, a GitHub „Report a vulnerability” űrlapján: a School OS mag és
+image-ei esetén itt: https://github.com/digiszter/.github/security/advisories/new, egy nyilvános komponensnél a saját
+repójának Security fülén. Hogy mit írj bele, és mennyi idő alatt válaszolunk: https://github.com/digiszter/.github/blob/main/SECURITY.md.
+
+### Reporting vulnerabilities (English)
+
+Do not report a vulnerability in an issue. Report it privately with GitHub's "Report a vulnerability" form: for the
+School OS core and images at https://github.com/digiszter/.github/security/advisories/new, for a public component on
+its own repository's Security tab. What to include and our timelines: https://github.com/digiszter/.github/blob/main/SECURITY.md.
+
 ## Forráskérés a School OS image-ekhez
 
 A School OS image-ek (`school-os`, `school-os-dev`) `/usr/share/school-os/licenses/SOURCE-OFFER.md` fájljában lévő
