@@ -32,10 +32,12 @@ Microsoft Entra ID, Keycloak vagy más). Az iskola szolgáltatójánál egy biza
 - visszatérési cím az admin felület és a diákportál hostjára: `https://<host>/oauth2/callback`;
 - a telepítéshez a kliens azonosítója és titka, és a szolgáltató issuer címe.
 
-Az issuer és a kijelentkezési cím a szolgáltató `<issuer>/.well-known/openid-configuration` lapján van (`issuer`,
-`end_session_endpoint`). Ha nincs ilyen cím (a Google-nél nincs), a lenti `--oidc-logout-url` sor elmarad. Ha a
-szolgáltató nem jelöli ellenőrzöttnek a felhasználók e-mail-címét (Entra ID), az `init` kap egy
-`--trust-email-without-claim` kapcsolót.
+Az issuer a szolgáltató `<issuer>/.well-known/openid-configuration` lapján van. Két kapcsoló csak egyes
+szolgáltatóknál kell a lenti `init` parancsba:
+
+- ha ezen a lapon van `end_session_endpoint` (Entra ID, Keycloak; a Google-nél nincs):
+  `--oidc-logout-url '<end_session_endpoint>?id_token_hint={id_token}'`, így a kilépés a szolgáltatónál is megtörténik;
+- ha a szolgáltató nem jelöli ellenőrzöttnek a felhasználók e-mail-címét (Entra ID): `--trust-email-without-claim`.
 
 ## Telepítés
 
@@ -50,8 +52,7 @@ docker run --rm "$image" sosctl-export "$image" > /usr/local/bin/sosctl && chmod
 
 sosctl /srv/school-os/iskola init --name iskola --channel fast \
     --gateway reference --gateway-subnet 10.77.0.0/24 --tls certificate \
-    --oidc-issuer <issuer> --oidc-client-id <kliens azonosító> \
-    --oidc-logout-url '<end_session_endpoint>?id_token_hint={id_token}'
+    --oidc-issuer <issuer> --oidc-client-id <kliens azonosító>
 cd /srv/school-os/iskola && docker compose pull
 ```
 
