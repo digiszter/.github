@@ -8,34 +8,22 @@ saját gépén futtatja, a munkatársak az iskola meglévő fiókjával lépnek 
 
 Egy kísérleti példánnyal az iskola a saját gépén, néhány munkatárssal próbálhatja ki a rendszert. A példány önálló, más
 iskolával nem oszt meg adatot. A `school-os` image a kísérleti időszakban nem nyilvános: az érdeklődő iskolák egy
-GitHub-fiók számára kérhetnek hozzá hozzáférést. Ez a lap a `0.1.0-fast.3` kiadást írja le.
+GitHub-fiók számára kérhetnek hozzá hozzáférést. Ez a lap a `0.1.0-fast.4` kiadást írja le.
 
 ## Ami előre kell
 
 - **Gép:** Linux (x86_64), legalább 2 vCPU, 4 GB RAM, 20 GB szabad lemez, root-jog. A lépések Ubuntu 24.04-en
   kipróbáltak.
 - **Docker** Engine és Compose (2.35 vagy újabb), a Docker [saját csomagtárából](https://docs.docker.com/engine/install/ubuntu/).
-- **Három hostnév,** mindegyik a gép címére mutat: az admin felület, a diákportál és a szülői portál. A neveket az
-  iskola választja, például `admin.iskola.example`, `diakok.iskola.example`, `szulok.iskola.example`.
-- **Tanúsítvány** a három névre (a lánccal és a kulccsal), vagy Let's Encrypt, ha a gép 80-as portja kívülről elérhető.
-- **OIDC-kliens** az iskola belépési szolgáltatójánál (lent).
-- **SMTP-fiók** a levélküldéshez.
-- **Egy szabad privát /24** a példány belső hálójának (például `10.77.0.0/24`), amelyet sem a gép (`ip route`), sem
-  más Docker-háló (`docker network ls`) nem használ.
-
-## A belépés
-
-A példány előtt egy gateway áll, ez kezeli a HTTPS-t és a belépést. Bármely OIDC-szolgáltató megfelel (Google Workspace,
-Microsoft Entra ID, Keycloak vagy más). Az iskola szolgáltatójánál egy bizalmas (titokkal rendelkező) kliens kell:
-
-- authorization code folyamat PKCE-vel (S256), scope: `openid email profile`;
-- visszatérési cím az admin felület és a diákportál hostjára: `https://<host>/oauth2/callback`;
-- a telepítéshez a kliens azonosítója és titka, és a szolgáltató issuer címe.
-
-Az issuer és a kijelentkezési cím a szolgáltató `<issuer>/.well-known/openid-configuration` lapján van (`issuer`,
-`end_session_endpoint`). Ha nincs ilyen cím (a Google-nél nincs), a lenti `--oidc-logout-url` sor elmarad. Ha a
-szolgáltató nem jelöli ellenőrzöttnek a felhasználók e-mail-címét (Entra ID), az `init` kap egy
-`--trust-email-without-claim` kapcsolót.
+- **Három hostnév** a gép címére: az admin felület, a diákportál és a szülői portál, például `admin.iskola.example`,
+  `diak.iskola.example`, `szulo.iskola.example`. A hibabejelentő, a helyettesítési és a teremellenőrző kioszk
+  választható, mindegyik egy-egy további név.
+- **Tanúsítvány** a nevekre (a lánc és a kulcs), vagy Let's Encrypt, ha a gép 80-as portja kívülről elérhető.
+- **Egy kliens az iskola belépési szolgáltatójánál.** Lépésről lépésre: [Google Workspace](https://github.com/digiszter/.github/blob/main/guides/google-workspace.md),
+  [Microsoft 365 (Entra ID)](https://github.com/digiszter/.github/blob/main/guides/microsoft-entra-id.md),
+  [Keycloak](https://github.com/digiszter/.github/blob/main/guides/keycloak.md), [más OIDC-szolgáltató](https://github.com/digiszter/.github/blob/main/guides/oidc.md).
+  A visszatérési címeket a telepítő kiírja, ezért a kliens a telepítés közben is elkészíthető.
+- **Egy levelező fiók** a levélküldéshez (a szolgáltatói leírások ezt is leírják).
 
 ## Telepítés
 
@@ -43,60 +31,33 @@ Minden parancs rootként fut (`sudo -i`). A `docker login` a hozzáférést kapo
 jogú tokennel történik.
 
 ```bash
-image=ghcr.io/sitya/school-os:0.1.0-fast.3@sha256:54e19e29a6982d16017e883a8e29943a4e1e4b6842d78955d1f37bbcc1386d6f
+image=ghcr.io/sitya/school-os:0.1.0-fast.4@sha256:63fe5589a9898fd9aca949ab9cfc5548fbc88408b829ac34c7a97ddc501f4bbd
 docker login ghcr.io
 docker pull "$image"
 docker run --rm "$image" sosctl-export "$image" > /usr/local/bin/sosctl && chmod 0755 /usr/local/bin/sosctl
 
-sosctl /srv/school-os/iskola init --name iskola --channel fast \
-    --gateway reference --gateway-subnet 10.77.0.0/24 --tls certificate \
-    --oidc-issuer <issuer> --oidc-client-id <kliens azonosító> \
-    --oidc-logout-url '<end_session_endpoint>?id_token_hint={id_token}'
+sosctl /srv/school-os/iskola init
+```
+
+Az `init` végigkérdez: az iskola neve és e-mail-domainje, a hostnevek és a kioszkok, a tanúsítvány, a belépési
+szolgáltató (a levelezés alapján javasolja), a kliens azonosítója és titka, a levelezés és az első admin címe. Saját
+tanúsítványnál a végén kiírja a két parancsot, amely a helyére teszi.
+
+A `/srv/school-os/iskola/config.yaml` `school` részében az iskola többi adatát (cím, település, telefon,
+OM-azonosító, honlap) írd át. Ezután:
+
+```bash
 cd /srv/school-os/iskola && docker compose pull
-```
-
-Let's Encrypt esetén a `--tls certificate` helyett `--tls acme-http --acme-email it@iskola.example` kell, és a két
-tanúsítványfájl elmarad. A titkok az első ellenőrzés előtt kerülnek a helyükre:
-
-```bash
-install -m 0640 -o root -g 33 fullchain.pem secrets/gateway_tls_cert
-install -m 0640 -o root -g 33 privkey.pem secrets/gateway_tls_key
-read -rsp 'Kliens titka: ' s && printf %s "$s" | install -m 0640 -o root -g 33 /dev/stdin secrets/gateway_oidc_client_secret
-read -rsp 'SMTP jelszó: ' s && printf %s "$s" | install -m 0640 -o root -g 33 /dev/stdin secrets/smtp_password; unset s
-```
-
-A `config.yaml`-ban (`nano config.yaml`) ezeket kell kitölteni:
-
-- `school`: az iskola adatai, a `staff_domain` (a munkatársak e-mail-domainje), és a `hosts` alatt a három név;
-- `identity.provisioning: domain` (a `# provisioning: …` sor helyére): így a `staff_domain` címei az első belépéskor
-  fiókot kapnak;
-- `digiszter.school_networks`: az iskola kimenő IP-címe;
-- `integrations.smtp`: a levélküldés adatai.
-
-A belépés sorait az `init` már beírta. Ezután:
-
-```bash
-sosctl /srv/school-os/iskola validate && sosctl /srv/school-os/iskola preflight
-sosctl /srv/school-os/iskola install
-bash /srv/school-os/iskola/bundle/deploy/backup/setup.sh apply --compose /srv/school-os/iskola
 sosctl /srv/school-os/iskola install
 docker logout ghcr.io
 ```
 
-Az első `install` elindítja a példányt, és `HIBA` sorral jelzi, hogy még nincs napi mentés. A `setup.sh` ezt
-felteszi, a második `install` már hiba nélkül fut le.
+Az `install` elindítja a példányt, és felteszi a napi mentést.
 
-## Az első admin
+## Az első belépés
 
-1. Az admin megnyitja az admin felület címét, és belép az iskolai fiókjával. A fiókja ekkor jön létre, még jogok nélkül.
-2. A gépen megkapja az összes jogot:
-
-   ```bash
-   cd /srv/school-os/iskola && docker compose exec web php bin/first_admin.php admin@iskola.example
-   ```
-
-3. Újratölti a lapot, és megjelennek a menük. A többi munkatárs ugyanígy, az első belépésével kap fiókot, a jogait az
-   admin adja az Admin → Felhasználók lapon.
+Az első admin megnyitja az admin felület címét, és az `init`-ben megadott fiókkal belép: minden jogot megkap. A többi
+munkatárs ugyanígy, az első belépésével kap fiókot, a jogait az admin adja az Admin → Felhasználók lapon.
 
 ## Mentés és frissítés
 
@@ -127,8 +88,8 @@ https://github.com/digiszter/integration-contract/tree/main/school-os-license
 
 School OS is a school administration system that a school runs on its own server. A trial instance lets a school try it
 with a few staff members. The `school-os` image is private during the pilot; interested schools can request access for
-a GitHub account. The install above (release `0.1.0-fast.3`) needs Linux x86_64, Docker with Compose 2.35+, three host
-names (admin site, student portal, parent portal) with DNS and a certificate, and a confidential OIDC client at any
-OIDC provider: pull by digest, extract `sosctl`, `init`, secrets and `config.yaml`, `install`, then grant the first
-admin after their first login. Extend it through the public module and adapter templates. Report vulnerabilities
-privately (link above), never in an issue; source requests follow the image's `SOURCE-OFFER.md`.
+a GitHub account. The install above (release `0.1.0-fast.4`) needs Linux x86_64, Docker with Compose 2.35+, three host
+names with DNS and a certificate, and a client at the school's OIDC provider (guides above). Pull by digest, extract
+`sosctl`, run `sosctl … init` (it asks for everything it needs), then `install`; the first admin gets every permission at
+their first login. Extend it through the public module and adapter templates. Report vulnerabilities privately (link
+above), never in an issue; source requests follow the image's `SOURCE-OFFER.md`.
