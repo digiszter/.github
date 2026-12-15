@@ -7,8 +7,7 @@ saját gépén futtatja, a munkatársak az iskola meglévő fiókjával lépnek 
 ## Kísérleti példány
 
 Egy kísérleti példánnyal az iskola a saját gépén, néhány munkatárssal próbálhatja ki a rendszert. A példány önálló, más
-iskolával nem oszt meg adatot. A `school-os` image a kísérleti időszakban nem nyilvános: az érdeklődő iskolák egy
-GitHub-fiók számára kérhetnek hozzá hozzáférést. Ez a lap a `0.1.0-fast.4` kiadást írja le.
+iskolával nem oszt meg adatot. A `school-os` image nyilvános, bejelentkezés nélkül letölthető. Ez a lap a `0.1.0-fast.7` kiadást írja le.
 
 ## Ami előre kell
 
@@ -27,12 +26,10 @@ GitHub-fiók számára kérhetnek hozzá hozzáférést. Ez a lap a `0.1.0-fast.
 
 ## Telepítés
 
-Minden parancs rootként fut (`sudo -i`). A `docker login` a hozzáférést kapott GitHub-fiókkal és egy `read:packages`
-jogú tokennel történik.
+Minden parancs rootként fut (`sudo -i`).
 
 ```bash
-image=ghcr.io/sitya/school-os:0.1.0-fast.4@sha256:63fe5589a9898fd9aca949ab9cfc5548fbc88408b829ac34c7a97ddc501f4bbd
-docker login ghcr.io
+image=ghcr.io/digiszter/school-os:0.1.0-fast.7@sha256:9a73368578c5f05086424c9047dc21e9d4b3d5ab03c32156f05d460cbd6fa11d
 docker pull "$image"
 docker run --rm "$image" sosctl-export "$image" > /usr/local/bin/sosctl && chmod 0755 /usr/local/bin/sosctl
 
@@ -87,8 +84,7 @@ https://github.com/digiszter/integration-contract/tree/main/school-os-license
 ## In English
 
 School OS is a school administration system that a school runs on its own server. A trial instance lets a school try it
-with a few staff members. The `school-os` image is private during the pilot; interested schools can request access for
-a GitHub account. The install above (release `0.1.0-fast.4`) needs Linux x86_64, Docker with Compose 2.35+, three host
+with a few staff members. The `school-os` image is public. The install above (release `0.1.0-fast.7`) needs Linux x86_64, Docker with Compose 2.35+, three host
 names with DNS and a certificate, and a client at the school's OIDC provider (guides above). Pull by digest, extract
 `sosctl`, run `sosctl … init` (it asks for everything it needs), then `install`; the first admin gets every permission at
 their first login. Extend it through the public module and adapter templates. Report vulnerabilities privately (link
