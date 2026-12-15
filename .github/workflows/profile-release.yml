@@ -1,0 +1,60 @@
+# Keeps the organisation page's install section on the newest School OS release: reads the public registry's release
+# tags (X.Y.Z or X.Y.Z-fast.N; a stable release is newer than its fast candidates), and when the page names an older
+# one, rewrites the version and the digest in profile/README.md and commits it to main. No secret: the registry is
+# read anonymously, the commit is the job's own token.
+name: profile release
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-release
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: the newest release on the page
+        env:
+          IMAGE: digiszter/school-os
+        run: |
+          set -euo pipefail
+          token=$(curl -fsS "https://ghcr.io/token?scope=repository:$IMAGE:pull" | jq -er .token)
+          tags=$(curl -fsS -H "Authorization: Bearer $token" "https://ghcr.io/v2/$IMAGE/tags/list?n=1000" | jq -r '.tags[]')
+          newest=$(python3 - "$tags" <<'PY'
+          import re, sys
+          best = None
+          for tag in sys.argv[1].split():
+              m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)(?:-fast\.(\d+))?", tag)
+              if m:
+                  key = (int(m[1]), int(m[2]), int(m[3]), 0 if m[4] else 1, int(m[4] or 0))
+                  best = max(best or (key, tag), (key, tag))
+          print(best[1] if best else "")
+          PY
+          )
+          [ -n "$newest" ] || { echo '::error::no release tag in the registry'; exit 1; }
+          digest=$(curl -fsSI -H "Authorization: Bearer $token" \
+              -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
+              "https://ghcr.io/v2/$IMAGE/manifests/$newest" | tr -d '\r' | awk -F': ' 'tolower($1)=="docker-content-digest"{print $2}')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $newest"; exit 1; }
+          current=$(grep -o -m1 -E "ghcr\.io/$IMAGE:[^@]+@sha256:[0-9a-f]{64}" profile/README.md)
+          [ -n "$current" ] || { echo '::error::the page names no release image'; exit 1; }
+          was=${current#ghcr.io/$IMAGE:}; was=${was%@*}
+          if [ "ghcr.io/$IMAGE:$newest@$digest" = "$current" ]; then
+              echo "the page names the newest release: $newest"
+              exit 0
+          fi
+          sed -i -e "s|$current|ghcr.io/$IMAGE:$newest@$digest|" -e "s|\`$was\`|\`$newest\`|g" profile/README.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -q -am "docs: describe School OS $newest"
+          git push -q origin HEAD:main
+          echo "the page now names $newest ($digest)"

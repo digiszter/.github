@@ -46,7 +46,6 @@ OM-azonosító, honlap) írd át. Ezután:
 ```bash
 cd /srv/school-os/iskola && docker compose pull
 sosctl /srv/school-os/iskola install
-docker logout ghcr.io
 ```
 
 Az `install` elindítja a példányt, és felteszi a napi mentést.
