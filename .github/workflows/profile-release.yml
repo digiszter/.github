@@ -1,8 +1,9 @@
 # Keeps the organisation page on the newest School OS release, started by the core repository's release (the
 # core-follow App) or by hand. Reads the public registry's release tags (X.Y.Z or X.Y.Z-fast.N; a stable release is
 # newer than its fast candidates); when the page names an older one it rewrites the version and the digest in
-# profile/README.md, and it writes the release's notes, taken from the image's signed release manifest, to
-# releases/<version>.md. No secret: the registry is read anonymously, the commit is the job's own token.
+# profile/README.md, and it writes the release's notes, taken from the release manifest attested on the image, to
+# releases/<version>.md (without the core repository's pull request numbers). No secret: the registry is read
+# anonymously, the commit is the job's own token.
 name: profile release
 
 on:
@@ -26,9 +27,9 @@ jobs:
           IMAGE: digiszter/school-os
         run: |
           set -euo pipefail
-          token=$(curl -fsS "https://ghcr.io/token?scope=repository:$IMAGE:pull" | jq -er .token)
+          token=$(curl -fsS --retry 3 --retry-all-errors "https://ghcr.io/token?scope=repository:$IMAGE:pull" | jq -er .token)
           auth="Authorization: Bearer $token"
-          tags=$(curl -fsS -H "$auth" "https://ghcr.io/v2/$IMAGE/tags/list?n=1000" | jq -r '.tags[]')
+          tags=$(curl -fsS --retry 3 --retry-all-errors -H "$auth" "https://ghcr.io/v2/$IMAGE/tags/list?n=1000" | jq -r '.tags[]')
           newest=$(python3 - "$tags" <<'PY'
           import re, sys
           best = None
@@ -41,7 +42,7 @@ jobs:
           PY
           )
           [ -n "$newest" ] || { echo '::error::no release tag in the registry'; exit 1; }
-          digest=$(curl -fsSI -H "$auth" \
+          digest=$(curl -fsSI --retry 3 --retry-all-errors -H "$auth" \
               -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.oci.image.manifest.v1+json, application/vnd.docker.distribution.manifest.v2+json' \
               "https://ghcr.io/v2/$IMAGE/manifests/$newest" | tr -d '\r' | awk -F': ' 'tolower($1)=="docker-content-digest"{print $2}')
           [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest for $newest"; exit 1; }
@@ -56,17 +57,17 @@ jobs:
           # the notes: the release-manifest attestation among the image's referrers (the registry's referrers tag)
           notes="releases/$newest.md"
           if [ ! -f "$notes" ]; then
-              bundle=$(curl -fsS -H "$auth" -H 'Accept: application/vnd.oci.image.index.v1+json' \
+              bundle=$(curl -fsS --retry 3 --retry-all-errors -H "$auth" -H 'Accept: application/vnd.oci.image.index.v1+json' \
                   "https://ghcr.io/v2/$IMAGE/manifests/sha256-${digest#sha256:}" \
                   | jq -er '[.manifests[] | select(.annotations["dev.sigstore.bundle.predicateType"] == "urn:school-os:attestation:release-manifest:v1")][0].digest')
-              layer=$(curl -fsS -H "$auth" -H 'Accept: application/vnd.oci.image.manifest.v1+json' \
+              layer=$(curl -fsS --retry 3 --retry-all-errors -H "$auth" -H 'Accept: application/vnd.oci.image.manifest.v1+json' \
                   "https://ghcr.io/v2/$IMAGE/manifests/$bundle" | jq -er '.layers[0].digest')
-              predicate=$(curl -fsSL -H "$auth" "https://ghcr.io/v2/$IMAGE/blobs/$layer" \
+              predicate=$(curl -fsSL --retry 3 --retry-all-errors -H "$auth" "https://ghcr.io/v2/$IMAGE/blobs/$layer" \
                   | jq -er '.dsseEnvelope.payload' | base64 -d | jq -e '.predicate')
               [ "$(jq -r .version <<<"$predicate")" = "$newest" ] \
                   || { echo "::error::the release manifest of $newest names another version"; exit 1; }
               mkdir -p releases
-              jq -er '.notes' <<<"$predicate" > "$notes"
+              jq -er '.notes' <<<"$predicate" | sed -E 's/ \(#[0-9]+\)$//' > "$notes"
           fi
 
           git add profile/README.md releases
