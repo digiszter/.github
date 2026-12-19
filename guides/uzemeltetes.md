@@ -29,9 +29,13 @@ sosctl /srv/school-os/iskola update plan
 sosctl /srv/school-os/iskola update apply --plan <a terv azonosítója>
 ```
 
-A `verify` ellenőrzi az új kiadás aláírását. Az `update plan` utolsó sora a terv azonosítója. Az `apply` leállítja a
-régi konténereket, lefuttatja a változásokat, és elindítja az újakat. Ha közben bármi elutasít, a régi kiadás fut
-tovább. A végén a `sosctl` maga is az új kiadásé lesz.
+A `verify` ellenőrzi az új kiadás aláírását. Az `update plan` utolsó sora a terv azonosítója. Az `apply` előbb
+mentést készít, leállítja a régi konténereket, lefuttatja a változásokat, és elindítja az újakat. A végén a `sosctl`
+maga is az új kiadásé lesz.
+
+Ha az `apply` hibával áll meg, a `sosctl /srv/school-os/iskola update rollback` megmondja, hol tart. Az adatbázis
+átalakítása előtt visszavonja a frissítést, és a régi kiadás fut tovább. Utána a hiba javítása után az
+`update resume` folytatja.
 
 ## Modulok
 
@@ -54,6 +58,30 @@ sosctl /srv/school-os/iskola module add digiszter/adapter-unifi --repository htt
 
 A `module list` a felvett modulokat mutatja, a `module update` a legújabb illő verzióra emel, a `module remove` levesz
 egyet (előtte `enabled: false`). Mindhárom után `update plan` és `update apply` kell.
+
+**Egy modul titka** (például egy adapter API-kulcsa). A `config.yaml`-ban a `{secret: <név>}` hivatkozás a
+`secrets/<név>` fájlt olvassa, ezt egy `compose.override.yaml` adja a konténereknek:
+
+```bash
+cd /srv/school-os/iskola
+printf '%s\n' '<a kulcs>' > secrets/unifi_api_key
+chown root:www-data secrets/unifi_api_key && chmod 640 secrets/unifi_api_key
+cat > compose.override.yaml <<'EOF'
+services:
+  web:
+    secrets: [unifi_api_key]
+  scheduler:
+    secrets: [unifi_api_key]
+  backup:
+    secrets: [unifi_api_key]
+secrets:
+  unifi_api_key:
+    file: ./secrets/unifi_api_key
+EOF
+```
+
+A `.env` `COMPOSE_FILE` sorának végére `:compose.override.yaml` kerül, utána `validate` és a konténerek újraindítása,
+mint fent. A mentés és a visszaállítás a kulcsot és a fájlt is viszi.
 
 **Privát modul.** Egy olvasási kulcs (GitHubon deploy key) a modul tárolójához: a titkos fele
 `/srv/school-os/iskola/access/ssh/<gazda>/<név>` (`chmod 600`), a nyilvánosat a tároló gazdája veszi fel, írási jog
