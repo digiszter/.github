@@ -23,7 +23,7 @@ https://github.com/digiszter/integration-contract/tree/main/school-os-license
 
 Egy kísérleti példánnyal az iskola a saját gépén próbálhatja ki a rendszert. Szintetikus (kitalált) adattal ez szabad,
 szerződés nem kell hozzá. Ha munkatársak a saját, valós fiókjukkal próbálják ki, ahhoz szerződés kell, amely díjmentes
-bevezető időszakkal indulhat; kérni a digiszter@proton.me címen lehet. A példány önálló, más iskolával nem oszt meg adatot. A `school-os` image nyilvános, bejelentkezés nélkül letölthető. Ez a lap a `0.1.0-fast.9` kiadást írja le.
+bevezető időszakkal indulhat; kérni a digiszter@proton.me címen lehet. A példány önálló, más iskolával nem oszt meg adatot. A `school-os` image nyilvános, bejelentkezés nélkül letölthető. Ez a lap a `0.1.0-fast.10` kiadást írja le.
 
 ## Ami előre kell
 
@@ -45,7 +45,7 @@ bevezető időszakkal indulhat; kérni a digiszter@proton.me címen lehet. A pé
 Minden parancs rootként fut (`sudo -i`).
 
 ```bash
-image=ghcr.io/digiszter/school-os:0.1.0-fast.9@sha256:a13b3715fb4b67b6daf8d5adc8e1aeec6d3b087b52b00f2a58bebfec8572a6e3
+image=ghcr.io/digiszter/school-os:0.1.0-fast.10@sha256:f77b62190dc3708d7e56c72c1faaa8782843628faf7699e083c2b4fea08423d1
 docker pull "$image"
 docker run --rm "$image" sosctl-export "$image" > /usr/local/bin/sosctl && chmod 0755 /usr/local/bin/sosctl
 
@@ -103,7 +103,7 @@ https://github.com/digiszter/integration-contract/tree/main/school-os-license
 
 School OS is a school administration system that a school runs on its own server. A trial instance lets a school try it:
 with synthetic data freely; with staff members' real accounts, which is production use, under an agreement that can
-start with a free introductory period (digiszter@proton.me). The `school-os` image is public. The install above (release `0.1.0-fast.9`) needs Linux x86_64, Docker with Compose 2.35+, three host
+start with a free introductory period (digiszter@proton.me). The `school-os` image is public. The install above (release `0.1.0-fast.10`) needs Linux x86_64, Docker with Compose 2.35+, three host
 names with DNS and a certificate, and a client at the school's OIDC provider (guides above). Pull by digest, extract
 `sosctl`, run `sosctl … init` (it asks for everything it needs), then `install`; the first admin gets every permission at
 their first login. Extend it through the public module and adapter templates. Report vulnerabilities privately (link
