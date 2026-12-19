@@ -52,6 +52,9 @@ docker run --rm "$image" sosctl-export "$image" > /usr/local/bin/sosctl && chmod
 sosctl /srv/school-os/iskola init
 ```
 
+Az első sor mindig a legújabb kiadást nevezi meg. Minden kiadás jegyzete a
+[releases](https://github.com/digiszter/.github/tree/main/releases) mappában van.
+
 Az `init` végigkérdez: az iskola neve és e-mail-domainje, a hostnevek és a kioszkok, a tanúsítvány, a belépési
 szolgáltató (a levelezés alapján javasolja), a kliens azonosítója és titka, a levelezés és az első admin címe. Saját
 tanúsítványnál a végén kiírja a két parancsot, amely a helyére teszi.
