@@ -178,4 +178,4 @@ sosctl /srv/school-os/iskola restore /root/<mentés>.tar.zst
 
 Ha a mentés egy másik kiadásé, a `restore` semmit nem változtat, és kiírja azt a két parancsot, amely a mentés
 kiadásának `sosctl`-jét teszi fel; utána ugyanez a `restore` újra. Egy privát modulhoz a hozzáférést előbb a gépre kell
-tenni (fent, „Privát modul”). Az új gépen a másolat beállítása (fent, 1–6.) újra kell.
+tenni (fent, „Privát modul”). Végül az új gépen a másolat beállítása (fent, 1–6.) újra kell: a 6. lépés a napi mentés időzítőjét is visszateszi.
