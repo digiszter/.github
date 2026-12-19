@@ -23,7 +23,7 @@ https://github.com/digiszter/integration-contract/tree/main/school-os-license
 
 Egy kísérleti példánnyal az iskola a saját gépén próbálhatja ki a rendszert. Szintetikus (kitalált) adattal ez szabad,
 szerződés nem kell hozzá. Ha munkatársak a saját, valós fiókjukkal próbálják ki, ahhoz szerződés kell, amely díjmentes
-bevezető időszakkal indulhat; kérni a digiszter@proton.me címen lehet. A példány önálló, más iskolával nem oszt meg adatot. A `school-os` image nyilvános, bejelentkezés nélkül letölthető. Ez a lap a `0.1.0-fast.10` kiadást írja le.
+bevezető időszakkal indulhat; kérni a digiszter@proton.me címen lehet. A példány önálló, más iskolával nem oszt meg adatot. A `school-os` image nyilvános, bejelentkezés nélkül letölthető.
 
 ## Ami előre kell
 
@@ -74,11 +74,11 @@ Az `install` elindítja a példányt, és felteszi a napi mentést.
 Az első admin megnyitja az admin felület címét, és az `init`-ben megadott fiókkal belép: minden jogot megkap. A többi
 munkatárs ugyanígy, az első belépésével kap fiókot, a jogait az admin adja az Admin → Felhasználók lapon.
 
-## Mentés és frissítés
+## Üzemeltetés
 
-A `sosctl /srv/school-os/iskola status` megmutatja, hogy minden fut-e. A napi teljes mentés éjjel készül, és a gépen
-marad, ezért érdemes egy másik helyre is másolni. Kézi mentés: `sosctl /srv/school-os/iskola backup create`. A
-frissítés lépéseit a következő kiadással együtt ezen a lapon közöljük.
+Az állapot, a frissítés, a modulok, a mentés másik helyre és a visszaállítás (új gépen is):
+[Üzemeltetés](https://github.com/digiszter/.github/blob/main/guides/uzemeltetes.md). A napi teljes mentés éjjel készül,
+és a gépen marad, ezért egy másik helyre is kell másolni.
 
 ## Testreszabás és fejlesztés
 
@@ -103,8 +103,8 @@ https://github.com/digiszter/integration-contract/tree/main/school-os-license
 
 School OS is a school administration system that a school runs on its own server. A trial instance lets a school try it:
 with synthetic data freely; with staff members' real accounts, which is production use, under an agreement that can
-start with a free introductory period (digiszter@proton.me). The `school-os` image is public. The install above (release `0.1.0-fast.10`) needs Linux x86_64, Docker with Compose 2.35+, three host
+start with a free introductory period (digiszter@proton.me). The `school-os` image is public. The install above needs Linux x86_64, Docker with Compose 2.35+, three host
 names with DNS and a certificate, and a client at the school's OIDC provider (guides above). Pull by digest, extract
 `sosctl`, run `sosctl … init` (it asks for everything it needs), then `install`; the first admin gets every permission at
-their first login. Extend it through the public module and adapter templates. Report vulnerabilities privately (link
+their first login. Updates, modules, off-host backup copies and restores: the Operations guide (Hungarian, above). Extend it through the public module and adapter templates. Report vulnerabilities privately (link
 above), never in an issue; source requests follow the image's `SOURCE-OFFER.md`.
