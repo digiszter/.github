@@ -2,7 +2,8 @@
 # core-follow App) or by hand. Reads the public registry's release tags (X.Y.Z or X.Y.Z-fast.N; a stable release is
 # newer than its fast candidates); when the page names an older one it rewrites the version and the digest in
 # profile/README.md, and it writes the release's notes, taken from the release manifest attested on the image, to
-# releases/<version>.md (without the core repository's pull request numbers). No secret: the registry is read
+# releases/<version>.md (without the core repository's pull request numbers). Then the pages' sosctl commands are
+# checked against the new release's help (.github/scripts/check-commands.sh). No secret: the registry is read
 # anonymously, the commit is the job's own token.
 name: profile release
 
@@ -19,7 +20,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: the newest release on the page
@@ -80,3 +81,5 @@ jobs:
           git commit -q -m "docs: describe School OS $newest"
           git push -q origin HEAD:main
           echo "the page now names $newest ($digest)"
+      - name: the pages' sosctl commands against the release
+        run: .github/scripts/check-commands.sh

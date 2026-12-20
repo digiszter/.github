@@ -1,0 +1,20 @@
+# A change of the pages: their sosctl commands checked against the help of the release the page names.
+name: pages
+
+on:
+  pull_request:
+    paths: [guides/**, profile/**, .github/scripts/**, .github/workflows/pages.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  commands:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: the pages' sosctl commands
+        run: .github/scripts/check-commands.sh
