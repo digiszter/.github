@@ -6,24 +6,24 @@ saját gépén futtatja, a munkatársak az iskola meglévő fiókjával lépnek 
 
 ## Licenc
 
-A School OS használatát két licenc szabályozza; a szövegük letöltés előtt is olvasható:
+A teljes szöveg letöltés előtt is olvasható:
 https://github.com/digiszter/integration-contract/tree/main/school-os-license
 
-- **Kipróbálás szintetikus vagy anonim adattal:** szabad, szerződés nélkül (Development License).
-- **Éles használat:** ha munkatársak, tanulók vagy szülők valós feladatra használják, vagy valós személyes adat kerül
-  bele; a saját fiókkal folyó kipróbálás is ilyen. Ehhez szerződés kell (Production License), amely díjmentes, 3–6
-  hónapos bevezető időszakkal indulhat.
-- **Nincs leállítás:** technikai licencellenőrzés nincs, és a megkapott verziók a szerződés megszűnése után is
-  használhatók.
-- **Szabadon, élesben is használható:** az Apache-2.0 licencű komponensek (a modul-API, a modulok tesztkészlete, az
+- **Kipróbálás, fejlesztés, bemutató:** mindig szabad, díjmentesen és szerződés nélkül.
+- **Éles használat 2027. augusztus 31-ig:** bármely intézménynek szabad, díjmentesen és szerződés nélkül.
+- **Utána:** az éles használathoz szerződés kell (egy iskolára, vagy a fenntartó több iskolájára). A megkapott verziók a
+  szerződés megszűnése után is használhatók.
+- **Nincs leállítás:** nincs aktiváció vagy licencszerver. A példány összesített használati jelentést küldhet, személyes
+  adat nélkül.
+- **Szabadon, élesben is használhatók** az Apache-2.0 licencű komponensek (a modul-API, a modulok tesztkészlete, az
   integrációs szerződés, a modul- és az adaptersablon, a `sos-adapter` és a gyártói adapterek).
 - **Kapcsolat:** digiszter@proton.me
 
 ## Kísérleti példány
 
-Egy kísérleti példánnyal az iskola a saját gépén próbálhatja ki a rendszert. Szintetikus (kitalált) adattal ez szabad,
-szerződés nem kell hozzá. Ha munkatársak a saját, valós fiókjukkal próbálják ki, ahhoz szerződés kell, amely díjmentes
-bevezető időszakkal indulhat; kérni a digiszter@proton.me címen lehet. A példány önálló, más iskolával nem oszt meg adatot. A `school-os` image nyilvános, bejelentkezés nélkül letölthető.
+Egy kísérleti példánnyal az iskola a saját gépén próbálhatja ki a rendszert, szerződés nélkül. 2027. augusztus 31-ig a
+munkatársak a saját, valós fiókjukkal is kipróbálhatják; utána ez éles használat, amelyhez szerződés kell (kérni a
+digiszter@proton.me címen lehet). A példány önálló, más iskolával nem oszt meg adatot. A `school-os` image nyilvános, bejelentkezés nélkül letölthető.
 
 ## Ami előre kell
 
@@ -91,19 +91,19 @@ alapján készülhet. Külső rendszerhez adapter az [adapter-template](https://
 ## Biztonsági hibák, forráskérés, licencek
 
 Biztonsági hibát ne issue-ban jelents, hanem privátan, a GitHub „Report a vulnerability” űrlapján (GitHub-fiók kell
-hozzá): https://github.com/digiszter/.github/security/advisories/new. A részletek és a határidők:
+hozzá): https://github.com/digiszter/.github/security/advisories/new. A részletek:
 https://github.com/digiszter/.github/blob/main/SECURITY.md.
 
 A School OS image-ek `/usr/share/school-os/licenses/SOURCE-OFFER.md` fájljának írásbeli ajánlata szerint a GNU GPL vagy
 LGPL alá tartozó komponensek teljes forrása egy issue-ban kérhető (GitHub-fiókkal): https://github.com/digiszter/.github/issues/new.
-Add meg az image nevét, verzióját és digestjét. Az issue nyilvános, ne írj bele személyes adatot. A licencek szövege:
+Add meg az image nevét, verzióját és digestjét. Az issue nyilvános, ne írj bele személyes adatot. A licenc szövege:
 https://github.com/digiszter/integration-contract/tree/main/school-os-license
 
 ## In English
 
-School OS is a school administration system that a school runs on its own server. A trial instance lets a school try it:
-with synthetic data freely; with staff members' real accounts, which is production use, under an agreement that can
-start with a free introductory period (digiszter@proton.me). The `school-os` image is public. The install above needs Linux x86_64, Docker with Compose 2.35+, three host
+School OS is a school administration system that a school runs on its own server. Trying, developing and demonstrating
+it is always free and needs no contract; production use is free until 31 August 2027 and needs a contract after that
+(digiszter@proton.me). The licence text is public (link above). The `school-os` image is public. The install above needs Linux x86_64, Docker with Compose 2.35+, three host
 names with DNS and a certificate, and a client at the school's OIDC provider (guides above). Pull by digest, extract
 `sosctl`, run `sosctl … init` (it asks for everything it needs), then `install`; the first admin gets every permission at
 their first login. Updates, modules, off-host backup copies and restores: the Operations guide (Hungarian, above). Extend it through the public module and adapter templates. Report vulnerabilities privately (link
