@@ -32,17 +32,12 @@ rendszerét ne támadd, ne terheld és ne próbáld ki rajta a hibát.
 
 ## Mennyi idő alatt
 
-A School OS-t egy kis, önkéntes csapat tartja karban; a határidők munkanapban értendők.
+A School OS-t egy kis csapat tartja karban, ezért határidőt nem vállalunk, de minden bejelentést komolyan veszünk. A
+bejelentéseket a lehető leghamarabb, a súlyosságuk sorrendjében kezeljük: egy kritikus vagy már kihasznált hiba minden
+más munkát megelőz. A bejelentést visszaigazoljuk, és a privát advisoryban jelezzük, hol tart a javítás.
 
-| Lépés | Határidő |
-|---|---|
-| A bejelentés visszaigazolása | 5 munkanapon belül |
-| Első értékelés: valódi hiba-e, mennyire súlyos, mi a terv | 10 munkanapon belül |
-| Javított kiadás kritikus vagy magas súlyosságú hibára | a lehető leghamarabb, legfeljebb 30 napon belül |
-| Javított kiadás közepes vagy alacsony súlyosságú hibára | legfeljebb 90 napon belül |
-
-A javításig legalább kéthetente a bejelentésben (a privát advisoryban) jelezzük, hol tart. A hiba nyilvánosságra
-hozatala összehangolt: a javított kiadás után GitHub Security Advisoryt adunk ki (ha indokolt, CVE-azonosítóval), és
+A függőségek ismert sérülékenységeiről automatikus riasztást kapunk, és a javításuk a következő kiadással érkezik. A
+hiba nyilvánosságra hozatala összehangolt: a javított kiadás után GitHub Security Advisoryt adunk ki (ha indokolt, CVE-azonosítóval), és
 ha a bejelentő kéri, név szerint megköszönjük. Kérjük, addig ne hozd nyilvánosságra, legfeljebb 90 napig a
 bejelentéstől; ezt közösen meghosszabbíthatjuk, ha a javítás tovább tart.
 
@@ -79,10 +74,11 @@ it and, if you have one, a minimal proof of concept. No personal data: School OS
 staff; if you saw real data, describe what was reachable instead of copying it. Test only on your own instance (for
 example the development image with the sample school), never on a school's production system.
 
-**Timelines** (working days; School OS is maintained by a small volunteer team): acknowledgement within 5 working
-days; first assessment (is it a vulnerability, how severe, what is the plan) within 10 working days; a fixed release
-for a critical or high severity issue as soon as possible and within 30 days, for a medium or low one within 90 days.
-Until the fix we post an update in the private advisory at least every two weeks. Disclosure is coordinated: after the
+**How long it takes.** School OS is maintained by a small team, so we commit to no deadlines, but we take every
+report seriously. We handle reports as soon as we can, in order of severity: a critical or actively exploited
+vulnerability comes before any other work. We acknowledge the report and keep you posted in the private advisory on
+the fix. We are alerted automatically to known vulnerabilities of the dependencies, and their fix ships with the next
+release. Disclosure is coordinated: after the
 fixed release we publish a GitHub Security Advisory (with a CVE id where warranted) and credit the reporter if they
 wish. Please keep the issue private until then, for at most 90 days from the report unless we agree on more time.
 
