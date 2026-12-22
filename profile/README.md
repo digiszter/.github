@@ -45,7 +45,7 @@ digiszter@proton.me címen lehet). A példány önálló, más iskolával nem os
 Minden parancs rootként fut (`sudo -i`).
 
 ```bash
-image=ghcr.io/digiszter/school-os:0.1.0-fast.11@sha256:53c28cdb4e0625ccc19e62b3c1fd66b2e978b258e364e30555c6ddaaa99231f6
+image=ghcr.io/digiszter/school-os:0.1.0-fast.12@sha256:0195b97a01c2a55c60a50fa12a09a4c6418d6b0ffce9b540c7a5fde2956e0d6f
 docker pull "$image"
 docker run --rm "$image" sosctl-export "$image" > /usr/local/bin/sosctl && chmod 0755 /usr/local/bin/sosctl
 
